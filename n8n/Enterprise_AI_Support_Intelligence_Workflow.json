@@ -1,0 +1,477 @@
+{
+  "name": "Enterprise AI Support Intelligence",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Enterprise AI Customer Support",
+        "formDescription": "Submit your support enquiry. Our support system will analyse your request.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Customer Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Subject",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aacb94f2-075b-48f2-9e55-0a9cc98f50eb",
+      "name": "On form submission",
+      "webhookId": "03375e9f-94c9-4afc-843c-cb8b6766e214"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/process",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "REPLACE_WITH_YOUR_SUPPORT_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"customer_name\": \"{{ $json['Customer Name'] }}\",\n  \"customer_email\": \"{{ $json['Customer Email'] }}\",\n  \"subject\": \"{{ $json['Subject'] }}\",\n  \"message\": \"{{ $json['Message'] }}\",\n  \"source\": \"website_form\"\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9bf960df-9df0-4b05-a5dd-a4fdd4f2116e",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "af3f2b44-7973-4dc0-a436-d2c1ba691058",
+              "leftValue": "={{ $json.business_decision.human_approval_required || !$json.business_decision.automation_allowed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "65759519-a0f9-4273-956c-a4f32737c62b",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "67ea4fe0-bcc9-47b8-9936-02d369af08f7",
+              "name": "ticket_id",
+              "value": "={{ $json.ticket.ticket_id }}",
+              "type": "string"
+            },
+            {
+              "id": "80f1cbca-8863-40bc-93d4-ddca9493c53d",
+              "name": "customer_name",
+              "value": "={{ $json.customer_enquiry.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "67872668-0c4a-4c6f-b27d-ae4f6dd1be92",
+              "name": "customer_email",
+              "value": "={{ $json.customer_enquiry.customer_email }}",
+              "type": "string"
+            },
+            {
+              "id": "4efe2f04-3f3d-44f0-805c-485e6f1ae717",
+              "name": "subject",
+              "value": "={{ $json.customer_enquiry.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "e91e9a0e-7a8b-4fa8-bbdf-8221e2e2f130",
+              "name": "message",
+              "value": "={{ $json.customer_enquiry.message }}",
+              "type": "string"
+            },
+            {
+              "id": "01929f77-31d2-4dbc-b0b1-57cfd22bbcf9",
+              "name": "priority",
+              "value": "={{ $json.business_decision.final_priority }}",
+              "type": "string"
+            },
+            {
+              "id": "b99ae1b1-f203-4025-b6ee-75eccdff557d",
+              "name": "severity",
+              "value": "={{ $json.agent_1.analysis.severity }}",
+              "type": "string"
+            },
+            {
+              "id": "c6e95f23-0f0b-42a3-8663-ab800cf9c790",
+              "name": "response_draft",
+              "value": "={{ $json.agent_2.resolution.response_draft }}",
+              "type": "string"
+            },
+            {
+              "id": "f2b0a616-2b5e-4ff1-bb52-3255a5bf676f",
+              "name": "approval_reasons",
+              "value": "={{ $json.business_decision.approval_reasons }}",
+              "type": "array"
+            },
+            {
+              "id": "17f744d3-9f8b-4a06-9743-75975e2d89ec",
+              "name": "quality_issues",
+              "value": "={{ $json.quality_validation.issues }}",
+              "type": "array"
+            },
+            {
+              "id": "0b6212a9-dcfe-4161-8a92-da34e474a043",
+              "name": "approval_status",
+              "value": "pending_human_approval",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -64
+      ],
+      "id": "fe4f80d0-89ae-4f9d-9029-ef5840bd2eb5",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "premvthanigainilan@gmail.com",
+        "subject": "=Approval Required - {{ $json.ticket_id }} - {{ $json.priority }}",
+        "message": "= \n<h2>Customer Support — Approval Required</h2>\n\n<p>A new customer support ticket requires your review.</p>\n\n<hr>\n\n<h3>Ticket Information</h3>\n<p><strong>Ticket ID:</strong> {{ $json.ticket_id }}</p>\n<p><strong>Customer:</strong> {{ $json.customer_name }}</p>\n<p><strong>Customer Email:</strong> {{ $json.customer_email }}</p>\n<p><strong>Subject:</strong> {{ $json.subject }}</p>\n<p><strong>Priority:</strong> {{ $json.priority }}</p>\n<p><strong>Severity:</strong> {{ $json.severity }}</p>\n\n<h3>Customer Message</h3>\n<p>{{ $json.message }}</p>\n\n<hr>\n\n<h3>AI-Generated Response Draft</h3>\n<p>{{ $json.response_draft }}</p>\n\n<h3>Why Human Approval Is Required</h3>\n<ul>\n<li>{{ $json.approval_reasons.join('</li><li>') }}</li>\n</ul>\n\n<h3>Quality Validation Issues</h3>\n<ul>\n<li>{{ $json.quality_issues.join('</li><li>') }}</li>\n</ul>\n\n<p><strong>Approval Status:</strong> {{ $json.approval_status }}</p>\n\n<hr>\n\n<p><strong>Action required:</strong> Please review the proposed response and decide whether it is safe and appropriate to send.</p>\n\n<p>This is an internal approval notification. No customer email has been sent.</p>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -64
+      ],
+      "id": "61eef4fd-b0ce-43d9-a4d4-e8d7b77f73da",
+      "name": "Send a message",
+      "webhookId": "950adee0-1b14-48a6-98e3-a7385b334661",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "atWI3cHDQlH020Q6",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "from:premvthanigainilan@gmail.com subject:\"Approval Required\""
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -160
+      ],
+      "id": "f07db468-1e90-4c84-ab71-e1a8f0dfb5f7",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "atWI3cHDQlH020Q6",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst email = $input.item.json;\n\n// Only accept replies from the authorized reviewer.\nconst authorizedReviewer = \"premvthanigainilan@gmail.com\";\n\nconst from = String(email.From || \"\").toLowerCase();\n\nif (!from.includes(authorizedReviewer)) {\n  throw new Error(\"Unauthorized reviewer email.\");\n}\n\n// Read the reply text available in the Gmail Trigger output.\nconst body = String(\n  email.textPlain ||\n  email.text ||\n  email.snippet ||\n  \"\"\n);\n\n// Extract ticket ID.\nconst ticketMatch = body.match(\n  /TKT-\\d{8}-[A-F0-9]{8}/i\n);\n\nif (!ticketMatch) {\n  throw new Error(\"Ticket ID not found in reviewer reply.\");\n}\n\nconst ticketId = ticketMatch[0].toUpperCase();\n\n// Extract decision.\nconst decisionMatch = body.match(\n  /\\b(APPROVE|REJECT)\\b/i\n);\n\nif (!decisionMatch) {\n  throw new Error(\"APPROVE or REJECT decision not found.\");\n}\n\nconst decision =\n  decisionMatch[1].toLowerCase() === \"approve\"\n    ? \"approved\"\n    : \"rejected\";\n\nreturn {\n  json: {\n    reviewer_email: authorizedReviewer,\n    ticket_id: ticketId,\n    decision,\n    reviewer_comment: \"Approved after manual review.\",\n    gmail_message_id: email.id,\n    gmail_thread_id: email.threadId\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -160
+      ],
+      "id": "2054c87f-9ccc-465a-8138-157e7b0a6e36",
+      "name": "Parse Reviewer Decision"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://127.0.0.1:8000/tickets/' + $json.ticket_id + '/approval' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "REPLACE_WITH_YOUR_SUPPORT_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    reviewer_email: $json.reviewer_email,\n    decision: $json.decision,\n    reviewer_comment: $json.reviewer_comment\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        -160
+      ],
+      "id": "d2167389-72ad-4d51-a451-3077637bdbf4",
+      "name": "Submit Reviewer Approval"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e3425096-1886-437c-952c-e469f82d3345",
+              "leftValue": "={{ $json.approval.decision === \"approved\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        688,
+        -208
+      ],
+      "id": "6ba2a39a-06c2-429a-bafb-d0b0bf695f1d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "url": "={{ 'http://127.0.0.1:8000/tickets/' + $json.approval.ticket_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "REPLACE_WITH_YOUR_SUPPORT_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        912,
+        -272
+      ],
+      "id": "cccb5195-28b6-400b-b9d9-939554cdbe5f",
+      "name": "Get Approved Ticket Details"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.ticket.customer_email }}",
+        "subject": "=Your support request - {{ $json.ticket.ticket_id }}",
+        "message": "={{\n`<h2>Update on Your Support Request</h2>\n\n<p>Hello ${$json.ticket.customer_name || \"Customer\"},</p>\n\n<p>Thank you for contacting our support team. Your request has been reviewed.</p>\n\n<h3>Our Response</h3>\n\n<p>${($json.ticket.communication_logs?.[0]?.response_draft || \"We have reviewed your request and will follow up.\").replace(/\\n/g, \"<br>\")}</p>\n\n<p><strong>Ticket ID:</strong> ${$json.ticket.ticket_id}</p>\n\n<p>Regards,<br>Customer Support Team</p>`\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        -272
+      ],
+      "id": "b163edca-ec0f-425c-9cf1-e3cdd4058e8d",
+      "name": "Send a message1",
+      "webhookId": "2a908689-aa67-43e9-a6f5-d6a4d97d3ede",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "atWI3cHDQlH020Q6",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Parse Reviewer Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Reviewer Decision": {
+      "main": [
+        [
+          {
+            "node": "Submit Reviewer Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Reviewer Approval": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Get Approved Ticket Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Approved Ticket Details": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5c66a660-224b-4fac-ba58-797909de3b0d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "061008107d09b2b4d66e67f2ae216799d4f4cb77ed62afb56efe14568bb4da6d"
+  },
+  "nodeGroups": [],
+  "id": "kYmIbpaiAMY8gF1a",
+  "tags": []
+}

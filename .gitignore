@@ -1,0 +1,39 @@
+﻿# Secrets
+.env
+.env.*
+!.env.example
+
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Database and customer data
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Archives and backups
+*.zip
+*.bak
+
+# Local files
+.DS_Store
+Thumbs.db
+
+# Backup files
+*.bak
+*.old
+*.orig
+
+# Local database and generated data
+data/*
+!data/.gitkeep
+
+# Python cache directories
+**/__pycache__/
